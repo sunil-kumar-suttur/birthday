@@ -41,6 +41,7 @@
         font-family: "Fredoka", sans-serif;
       }
 
+      /* ===== NAV (fixed overlap: wraps instead of colliding) ===== */
       nav {
         position: fixed;
         top: 0;
@@ -48,9 +49,12 @@
         right: 0;
         z-index: 100;
         display: flex;
+        flex-wrap: wrap;
         justify-content: center;
-        gap: clamp(8px, 3vw, 28px);
-        padding: 14px 4vw;
+        align-content: center;
+        row-gap: 6px;
+        column-gap: clamp(4px, 2vw, 20px);
+        padding: 12px 4vw;
         background: rgba(27, 16, 53, 0.92);
         backdrop-filter: blur(6px);
       }
@@ -62,6 +66,7 @@
         font-weight: 500;
         font-size: 13px;
         letter-spacing: 0.3px;
+        white-space: nowrap;
         cursor: pointer;
         padding: 7px 14px;
         border-radius: 999px;
@@ -104,12 +109,28 @@
         padding: 3rem 1.5rem;
         overflow: hidden;
       }
+
+      /* ===== BALLOONS: floating + swaying + gentle rotation ===== */
       .hero .balloon {
         position: absolute;
         width: 52px;
         height: 64px;
         border-radius: 50% 50% 50% 50%/58% 58% 42% 42%;
         opacity: 0.9;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+        transform-origin: center bottom;
+      }
+      .hero .balloon::before {
+        /* highlight sheen */
+        content: "";
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        width: 14px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+        filter: blur(1px);
       }
       .hero .balloon::after {
         content: "";
@@ -120,39 +141,145 @@
         height: 26px;
         background: rgba(255, 255, 255, 0.35);
       }
+      .hero .balloon {
+        bottom: -90px;
+        animation:
+          riseUp 8s ease-in infinite,
+          swayX 3.6s ease-in-out infinite;
+      }
       .hero .b1 {
         background: var(--pink);
-        top: 12%;
-        left: 9%;
+        left: 8%;
         transform: rotate(-8deg);
+        animation-delay: 0s, 0.2s;
+        animation-duration: 9s, 3.4s;
       }
       .hero .b2 {
         background: var(--yellow);
-        top: 18%;
-        right: 10%;
+        left: 30%;
         transform: rotate(6deg);
         width: 44px;
         height: 56px;
+        animation-delay: 2.2s, 0.8s;
+        animation-duration: 7.5s, 3.8s;
       }
       .hero .b3 {
         background: var(--teal);
-        bottom: 14%;
-        left: 14%;
+        left: 62%;
         transform: rotate(4deg);
         width: 46px;
         height: 58px;
+        animation-delay: 4.4s, 1.4s;
+        animation-duration: 8.6s, 4.2s;
       }
       .hero .b4 {
         background: var(--purple);
-        bottom: 20%;
-        right: 14%;
+        left: 84%;
         transform: rotate(-6deg);
+        animation-delay: 1.2s, 0.4s;
+        animation-duration: 10s, 3.9s;
       }
+      @keyframes riseUp {
+        0% {
+          translate: 0 0;
+          opacity: 0;
+        }
+        6% {
+          opacity: 0.95;
+        }
+        88% {
+          opacity: 0.95;
+        }
+        100% {
+          translate: 0 -115vh;
+          opacity: 0;
+        }
+      }
+      @keyframes swayX {
+        0%,
+        100% {
+          rotate: -6deg;
+        }
+        50% {
+          rotate: 6deg;
+        }
+      }
+
+      /* ===== PARTY BLAST: one-time burst that fires when the page opens ===== */
+      .party-blast {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 5;
+        overflow: hidden;
+      }
+      .party-blast .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 210, 63, 0.8);
+        opacity: 0;
+        animation: ringOut 1.1s ease-out forwards;
+      }
+      .party-blast .ring.r2 {
+        border-color: rgba(255, 77, 141, 0.7);
+        animation-delay: 0.12s;
+      }
+      .party-blast .ring.r3 {
+        border-color: rgba(45, 212, 191, 0.6);
+        animation-delay: 0.24s;
+      }
+      @keyframes ringOut {
+        0% {
+          opacity: 0.9;
+          transform: scale(0.2);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(22);
+        }
+      }
+      .party-blast .piece {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        font-size: var(--sz, 22px);
+        opacity: 0;
+        animation: blastOut 1.5s cubic-bezier(0.15, 0.8, 0.3, 1) forwards;
+        animation-delay: var(--bd, 0s);
+        will-change: transform, opacity;
+      }
+      @keyframes blastOut {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg) scale(0.3);
+          opacity: 1;
+        }
+        65% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(
+              calc(-50% + var(--tx)),
+              calc(-50% + var(--ty))
+            )
+            rotate(var(--tr)) scale(1);
+          opacity: 0;
+        }
+      }
+
+      /* ===== CONFETTI: gentle twinkle + drift ===== */
       .hero .confetti {
         position: absolute;
         width: 10px;
         height: 10px;
         opacity: 0.85;
+        animation:
+          twinkle 2.6s ease-in-out infinite,
+          driftY 5s ease-in-out infinite;
       }
       .hero .cf1 {
         background: var(--yellow);
@@ -160,6 +287,7 @@
         left: 26%;
         transform: rotate(20deg);
         border-radius: 2px;
+        animation-delay: 0s, 0.3s;
       }
       .hero .cf2 {
         background: var(--teal);
@@ -167,6 +295,7 @@
         left: 60%;
         transform: rotate(-15deg);
         border-radius: 50%;
+        animation-delay: 0.5s, 0.9s;
       }
       .hero .cf3 {
         background: var(--pink);
@@ -174,6 +303,7 @@
         right: 26%;
         transform: rotate(30deg);
         border-radius: 2px;
+        animation-delay: 1s, 1.5s;
       }
       .hero .cf4 {
         background: var(--purple);
@@ -183,6 +313,7 @@
         border-radius: 50%;
         width: 8px;
         height: 8px;
+        animation-delay: 1.4s, 0.2s;
       }
       .hero .cf5 {
         background: var(--yellow);
@@ -192,6 +323,25 @@
         border-radius: 50%;
         width: 8px;
         height: 8px;
+        animation-delay: 0.2s, 1.1s;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes driftY {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -12px;
+        }
       }
 
       .eyebrow {
@@ -206,7 +356,7 @@
         margin-bottom: 20px;
         z-index: 2;
         opacity: 0;
-        animation: fadeUp 1s ease forwards;
+        animation: popIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
       }
       .hero h1 {
         font-size: clamp(42px, 9vw, 84px);
@@ -214,8 +364,22 @@
         line-height: 1.05;
         z-index: 2;
         opacity: 0;
-        animation: fadeUp 1.1s ease forwards;
-        animation-delay: 0.15s;
+        animation: popIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        animation-delay: 0.18s;
+      }
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: translateY(36px) scale(0.7);
+        }
+        65% {
+          opacity: 1;
+          transform: translateY(-6px) scale(1.05);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
       }
       .hero .age {
         display: block;
@@ -225,6 +389,19 @@
         line-height: 0.9;
         margin: 8px 0;
         -webkit-text-stroke: 2px var(--yellow);
+        opacity: 0;
+        animation:
+          popIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 0.35s,
+          pulseAge 2.4s ease-in-out infinite 1.3s;
+      }
+      @keyframes pulseAge {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(1.04) rotate(-1.5deg);
+        }
       }
       .hero .sub {
         margin-top: 20px;
@@ -234,18 +411,8 @@
         color: #d9cbff;
         z-index: 2;
         opacity: 0;
-        animation: fadeUp 1.2s ease forwards;
-        animation-delay: 0.3s;
-      }
-      @keyframes fadeUp {
-        from {
-          opacity: 0;
-          transform: translateY(18px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+        animation: popIn 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        animation-delay: 0.55s;
       }
       .hero .navhint {
         margin-top: 38px;
@@ -265,9 +432,23 @@
         font-weight: 500;
         font-size: 13px;
         cursor: pointer;
+        opacity: 0;
+        animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         transition:
           background 0.25s ease,
           transform 0.2s ease;
+      }
+      .hero .navhint button:nth-child(1) {
+        animation-delay: 0.7s;
+      }
+      .hero .navhint button:nth-child(2) {
+        animation-delay: 0.8s;
+      }
+      .hero .navhint button:nth-child(3) {
+        animation-delay: 0.9s;
+      }
+      .hero .navhint button:nth-child(4) {
+        animation-delay: 1s;
       }
       .hero .navhint button:hover {
         background: rgba(255, 255, 255, 0.2);
@@ -297,7 +478,7 @@
         padding: 80px 6vw 70px;
         max-width: 1000px;
         margin: 0 auto;
-        scroll-margin-top: 70px;
+        scroll-margin-top: 90px;
       }
       .label {
         text-align: center;
@@ -330,6 +511,10 @@
         padding: 22px 24px;
         text-align: center;
         min-width: 92px;
+        transition: transform 0.2s ease;
+      }
+      .cbox:hover {
+        transform: translateY(-4px);
       }
       .cbox .num {
         font-family: "Fredoka", sans-serif;
@@ -607,9 +792,63 @@
           grid-template-columns: 1fr;
         }
         nav {
-          gap: 6px;
-          overflow-x: auto;
-          justify-content: flex-start;
+          justify-content: center;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 6px 11px;
+        }
+      }
+
+      /* ===== SLIDE-IN ON SCROLL ===== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(36px);
+        transition:
+          opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal-in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .bday-grid .person.reveal:nth-child(2) {
+        transition-delay: 0.1s;
+      }
+      .timeline .tcard.reveal:nth-child(2) {
+        transition-delay: 0.1s;
+      }
+      .timeline .tcard.reveal:nth-child(3) {
+        transition-delay: 0.2s;
+      }
+      .countdown .cbox.reveal:nth-child(2) {
+        transition-delay: 0.08s;
+      }
+      .countdown .cbox.reveal:nth-child(3) {
+        transition-delay: 0.16s;
+      }
+      .countdown .cbox.reveal:nth-child(4) {
+        transition-delay: 0.24s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero .balloon,
+        .hero .confetti,
+        .hero .age,
+        .eyebrow,
+        .hero h1,
+        .hero .sub,
+        .hero .navhint button {
+          animation: none !important;
+          opacity: 1 !important;
+        }
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .party-blast {
+          display: none !important;
         }
       }
     </style>
@@ -630,6 +869,7 @@
     </nav>
 
     <section class="hero" id="home">
+      <div class="party-blast" id="partyBlast"></div>
       <div class="balloon b1"></div>
       <div class="balloon b2"></div>
       <div class="balloon b3"></div>
@@ -897,6 +1137,83 @@
           if (placeholder) placeholder.remove();
         };
         preload.src = photoUrl;
+      })();
+
+      // ===== PARTY BLAST: fires once when the page opens =====
+      (function () {
+        var host = document.getElementById("partyBlast");
+        if (!host) return;
+
+        // Three expanding shockwave rings
+        ["r1", "r2", "r3"].forEach(function (cls, i) {
+          var ring = document.createElement("div");
+          ring.className = "ring" + (i === 0 ? "" : " " + cls);
+          host.appendChild(ring);
+        });
+
+        // A burst of emoji pieces flying outward in every direction
+        var emojis = ["🎉", "🎈", "🎊", "✨", "⭐"];
+        var count = 26;
+        for (var i = 0; i < count; i++) {
+          var piece = document.createElement("div");
+          piece.className = "piece";
+          piece.textContent = emojis[i % emojis.length];
+
+          var angle = (360 / count) * i + (Math.random() * 14 - 7);
+          var rad = (angle * Math.PI) / 180;
+          var distance = 160 + Math.random() * 220;
+          var tx = Math.cos(rad) * distance;
+          var ty = Math.sin(rad) * distance;
+          var rot = Math.random() * 360 - 180;
+          var size = 16 + Math.random() * 14;
+          var delay = Math.random() * 0.25;
+
+          piece.style.setProperty("--tx", tx.toFixed(1) + "px");
+          piece.style.setProperty("--ty", ty.toFixed(1) + "px");
+          piece.style.setProperty("--tr", rot.toFixed(1) + "deg");
+          piece.style.setProperty("--sz", size.toFixed(1) + "px");
+          piece.style.setProperty("--bd", delay.toFixed(2) + "s");
+
+          host.appendChild(piece);
+        }
+
+        // Clean up after the burst finishes so it never repeats or lingers
+        setTimeout(function () {
+          host.remove();
+        }, 2000);
+      })();
+
+      // ===== SLIDE-IN ON SCROLL: sections glide up into view =====
+      (function () {
+        var revealEls = document.querySelectorAll(
+          "#countdown, #birthday, #events, #venue, .bday-photo, .person, .tcard, .venue-card, .cbox",
+        );
+        revealEls.forEach(function (el) {
+          el.classList.add("reveal");
+        });
+
+        if (!("IntersectionObserver" in window)) {
+          revealEls.forEach(function (el) {
+            el.classList.add("reveal-in");
+          });
+          return;
+        }
+
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("reveal-in");
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+        );
+
+        revealEls.forEach(function (el) {
+          io.observe(el);
+        });
       })();
     </script>
   </body>
